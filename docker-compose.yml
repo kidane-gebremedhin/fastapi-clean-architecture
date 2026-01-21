@@ -1,0 +1,30 @@
+services:
+  fastapi_clean_architecture_api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:root@db:5432/fastapi_clean_architecture
+      - ACCESS_TOKEN_EXPIRE_MINUTES=30
+    depends_on:
+      - fastapi_clean_architecture_db
+    volumes:
+      - ./src:/app/src
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+  fastapi_clean_architecture_db:
+    image: postgres:18
+    environment:
+      - POSTGRES_DB=fastapi_clean_architecture
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+    
